@@ -49,3 +49,7 @@ next-env.d.ts
 AGENTS.md
 .serena
 skills-lock.json
+
+# Playwright
+/playwright-report/
+/test-results/
