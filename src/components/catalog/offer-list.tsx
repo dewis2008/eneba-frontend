@@ -46,6 +46,7 @@ export function OfferList({ slug, query, currency, errors, offers, hasAvailableO
                 <OfferRow
                   key={offer.id}
                   offer={offer}
+                  returnHref={`${productHref(slug, query)}#offer-${offer.id}`}
                   sellerHref={query.seller === offer.seller.slug ? undefined : productHref(slug, {
                     ...query, seller: offer.seller.slug, page: undefined,
                   })}
