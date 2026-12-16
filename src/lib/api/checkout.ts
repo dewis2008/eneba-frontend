@@ -26,21 +26,29 @@ interface OrderSummary {
   fulfilled_at: string | null;
 }
 
-export interface PlacedOrder extends OrderSummary {
+export interface OrderKeyMetadata {
+  id: number;
+  revealed_at: string | null;
+}
+
+export interface OrderLine {
+  id: number;
+  offer_id: number;
+  product_name: string;
+  platform: string;
+  region: string;
+  edition: string;
+  quantity: number;
+  unit_price_minor: number;
+  keys?: OrderKeyMetadata[];
+}
+
+export interface BuyerOrder extends OrderSummary {
   seller_orders: {
     id: number;
     seller_id: number;
     seller_name: string;
-    items: {
-      id: number;
-      offer_id: number;
-      product_name: string;
-      platform: string;
-      region: string;
-      edition: string;
-      quantity: number;
-      unit_price_minor: number;
-    }[];
+    items: OrderLine[];
   }[];
 }
 
@@ -70,8 +78,8 @@ export async function quoteCart(signal?: AbortSignal): Promise<CheckoutQuote> {
   return data;
 }
 
-export async function placeOrder(quoteToken: string, idempotencyKey: string): Promise<PlacedOrder> {
-  const { data } = await requestInBrowser<ApiResource<PlacedOrder>>("/api/orders", {
+export async function placeOrder(quoteToken: string, idempotencyKey: string): Promise<BuyerOrder> {
+  const { data } = await requestInBrowser<ApiResource<BuyerOrder>>("/api/orders", {
     method: "POST",
     body: { quote_token: quoteToken },
     headers: { "Idempotency-Key": idempotencyKey },

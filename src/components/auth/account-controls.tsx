@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut, Package } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type MouseEvent } from "react";
@@ -72,6 +72,12 @@ export function AccountControls({ mobile = false, onNavigate }: AccountControlsP
           <span className={cn("min-w-0 text-sm font-semibold text-muted-foreground", mobile ? "[overflow-wrap:anywhere]" : "max-w-24 truncate")} title={session.account.name}>
             {session.account.name}
           </span>
+          <Button asChild variant="ghost">
+            <Link href="/orders" onClick={onNavigate}>
+              <Package aria-hidden="true" />
+              Orders
+            </Link>
+          </Button>
           <Button type="button" variant="outline" pending={pending} onClick={handleSignOut}>
             <LogOut aria-hidden="true" />
             {pending ? "Signing out…" : "Sign out"}

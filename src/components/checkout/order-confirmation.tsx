@@ -42,7 +42,8 @@ export function OrderConfirmation({
           )}
         </dl>
         <div className="flex flex-wrap gap-2">
-          <Button asChild><Link href="/catalog">Browse catalog</Link></Button>
+          <Button asChild><Link href="/orders">View orders</Link></Button>
+          <Button asChild variant="outline"><Link href="/catalog">Browse catalog</Link></Button>
           {onRefreshReceipt && (
             <Button type="button" variant="outline" pending={refreshing} onClick={onRefreshReceipt}>
               Refresh receipt
