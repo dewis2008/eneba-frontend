@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import type { HomepageBlock } from "@/lib/api/catalog";
 import { cn } from "@/lib/utils";
 import { ProductGrid } from "./product-grid";
@@ -24,6 +26,11 @@ export function HomepageSection({ block, lead }: { block: HomepageBlock; lead: b
           <p className="mt-2 max-w-prose leading-6 text-muted-foreground">
             {block.description}
           </p>
+        )}
+        {lead && (
+          <Button asChild className="mt-4">
+            <Link href="/catalog">Browse catalog</Link>
+          </Button>
         )}
       </div>
       <ProductGrid products={block.products} labelledBy={headingId} eagerCover={lead} />

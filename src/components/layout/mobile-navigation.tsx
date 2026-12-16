@@ -43,6 +43,11 @@ export function MobileNavigation() {
                 Home
               </Link>
             </Dialog.Close>
+            <Dialog.Close asChild>
+              <Link href="/catalog" className="flex min-h-11 items-center rounded-md px-3 font-semibold hover:bg-muted">
+                Catalog
+              </Link>
+            </Dialog.Close>
           </nav>
         </Dialog.Content>
       </Dialog.Portal>
