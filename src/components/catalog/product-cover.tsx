@@ -26,7 +26,7 @@ export function ProductCover({ source, alt = "", eager = false, className }: Pro
   return (
     <div
       className={cn(
-        "relative isolate grid aspect-[5/7] w-full shrink-0 place-items-center overflow-hidden bg-linear-to-br from-secondary via-card to-background",
+        "relative isolate grid aspect-[5/7] w-full shrink-0 place-items-center overflow-hidden bg-linear-to-br from-secondary via-card to-navigation",
         className,
       )}
     >
@@ -44,7 +44,7 @@ export function ProductCover({ source, alt = "", eager = false, className }: Pro
         <span
           data-cover-placeholder=""
           aria-hidden="true"
-          className="grid aspect-square w-1/2 max-w-22 place-items-center rounded-2xl border border-white/25 bg-background/45 text-muted-foreground"
+          className="grid aspect-square w-1/2 max-w-22 place-items-center rounded-lg border border-highlight/35 bg-navigation/65 text-highlight"
         >
           <Gamepad2 className="aspect-square size-auto w-1/2" strokeWidth={1.5} />
         </span>

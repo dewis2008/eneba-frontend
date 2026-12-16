@@ -68,7 +68,7 @@ function SearchBox({ initialQuery, currency, onNavigate }: SearchBoxProps) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    navigate(selected ? productHref(selected.slug, { currency }) : catalogHref({ q: term, currency }));
+    navigate(selected ? productHref(selected.slug) : catalogHref({ q: term, currency }));
   }
 
   function onSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -113,8 +113,11 @@ function SearchBox({ initialQuery, currency, onNavigate }: SearchBoxProps) {
       className="relative min-w-0"
     >
       {currency && <input type="hidden" name="currency" value={currency} />}
-      <div className="flex items-center rounded-lg border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
-        <label htmlFor={`${id}-input`} className="sr-only">Search games</label>
+      <div className="flex items-center border border-white bg-transparent focus-within:ring-2 focus-within:ring-ring">
+        <label htmlFor={`${id}-input`} className="ml-4 shrink-0 cursor-text">
+          <Search aria-hidden="true" className="size-6" strokeWidth={1.7} />
+          <span className="sr-only">Search games</span>
+        </label>
         <input
           id={`${id}-input`}
           type="search"
@@ -135,12 +138,9 @@ function SearchBox({ initialQuery, currency, onNavigate }: SearchBoxProps) {
           aria-activedescendant={selectedId}
           autoComplete="off"
           maxLength={catalogTextLimits.q}
-          placeholder="Search games"
-          className="min-h-11 w-full min-w-0 rounded-l-lg px-3 text-base outline-none placeholder:text-muted-foreground focus-visible:outline-none"
+          placeholder="Search for games, top-ups and more"
+          className="min-h-14 w-full min-w-0 px-3 text-base font-bold outline-none placeholder:text-[#ad9cdb] placeholder:opacity-100 focus-visible:outline-none wide:text-lg"
         />
-        <Button type="submit" variant="ghost" size="icon" aria-label="Submit search">
-          <Search aria-hidden="true" />
-        </Button>
       </div>
       <div hidden={!showResults} className="absolute inset-x-0 top-full z-30 mt-2 max-h-[60dvh] overflow-y-auto rounded-lg border bg-popover shadow-xl">
         {status && <p role="status" className="px-3 py-3 text-sm text-muted-foreground">{status}</p>}
@@ -152,7 +152,7 @@ function SearchBox({ initialQuery, currency, onNavigate }: SearchBoxProps) {
               role="option"
               aria-selected={index === active}
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => navigate(productHref(product.slug, { currency }))}
+              onClick={() => navigate(productHref(product.slug))}
               className={cn(
                 "grid min-h-11 cursor-pointer content-center gap-1 px-3 py-2 text-sm [overflow-wrap:anywhere] hover:bg-accent",
                 index === active && "bg-accent",
@@ -180,7 +180,7 @@ function SearchControls({ initialQuery, currency }: SearchBoxProps) {
 
   return (
     <>
-      <div className="hidden min-w-0 max-w-138 flex-1 wide:block">
+      <div className="hidden min-w-0 max-w-[34.5rem] flex-1 wide:block">
         <SearchBox initialQuery={initialQuery} currency={currency} />
       </div>
 

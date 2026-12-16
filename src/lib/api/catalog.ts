@@ -35,7 +35,16 @@ export async function getHomepage(): Promise<HomepageBlock[]> {
 }
 
 export function getProducts(query: CatalogQuery, signal?: AbortSignal): Promise<ApiPage<PricedProduct>> {
-  return getPublic("/api/products", { query, signal });
+  const { platform, region, edition, ...rest } = query;
+  const filters = { ...rest, platforms: platform, regions: region, editions: edition };
+  return getPublic("/api/products", { query: filters, signal });
+}
+
+export type CatalogFilterOptions = Record<"platform" | "region" | "edition", string[]>;
+
+export async function getCatalogFilterOptions(): Promise<CatalogFilterOptions> {
+  const { data } = await getPublic<ApiResource<CatalogFilterOptions>>("/api/product-filter-options");
+  return data;
 }
 
 export interface PublicOffer {

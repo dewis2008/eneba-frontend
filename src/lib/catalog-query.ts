@@ -11,7 +11,11 @@ export type CatalogSort = keyof typeof catalogSorts;
 
 export const catalogTextLimits = { q: 255, platform: 50, region: 50, edition: 100 } as const;
 
-export type CatalogQuery = Partial<Record<keyof typeof catalogTextLimits, string>> & {
+export type CatalogQuery = {
+  q?: string;
+  platform?: string[];
+  region?: string[];
+  edition?: string[];
   sort?: CatalogSort;
   currency?: string;
   min_price_minor?: number;
@@ -49,13 +53,16 @@ export function parseCatalogQuery(params: SearchParams): { query: CatalogQuery; 
     return "";
   }
 
-  for (const [field, limit] of Object.entries(catalogTextLimits) as [keyof typeof catalogTextLimits, number][]) {
-    const value = read(field);
-    if (Array.from(value).length > limit) {
-      errors.push(`${field === "q" ? "Search" : field} must be at most ${limit} characters.`);
-    } else if (value) {
-      query[field] = value;
-    }
+  const q = read("q");
+  if (Array.from(q).length > catalogTextLimits.q) errors.push(`Search must be at most ${catalogTextLimits.q} characters.`);
+  else if (q) query.q = q;
+
+  for (const field of ["platform", "region", "edition"] as const) {
+    const raw = params[field];
+    const values = (Array.isArray(raw) ? raw : raw ? [raw] : []).map((value) => value.trim()).filter(Boolean);
+    if (values.some((value) => Array.from(value).length > catalogTextLimits[field])) {
+      errors.push(`${field} must be at most ${catalogTextLimits[field]} characters.`);
+    } else if (values.length) query[field] = [...new Set(values)];
   }
 
   const sort = read("sort");
@@ -95,7 +102,8 @@ export function parseCatalogQuery(params: SearchParams): { query: CatalogQuery; 
 export function catalogHref(query: CatalogQuery): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
-    if (value !== undefined && value !== "") params.set(key, String(value));
+    if (Array.isArray(value)) value.forEach((item) => params.append(key, item));
+    else if (value !== undefined && value !== "") params.set(key, String(value));
   }
 
   const search = params.toString();

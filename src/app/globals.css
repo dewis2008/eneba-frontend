@@ -2,14 +2,23 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@font-face {
+  font-family: "metropolis";
+  src: url("https://static.eneba.games/fonts/Metropolis-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-sans: "metropolis", sans-serif;
+  --font-heading: "metropolis", sans-serif;
+  --color-navigation: var(--navigation);
+  --color-highlight: var(--highlight);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -51,31 +60,33 @@
 
 :root {
   color-scheme: dark;
-  --background: #1f0a4d;
-  --foreground: #fff;
-  --card: #2c0e6c;
+  --background: #401ba5;
+  --foreground: #fbf9ff;
+  --navigation: #30147c;
+  --card: #302c70;
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: #fad318;
-  --primary-hover: #f0a613;
-  --primary-foreground: #1f0a4d;
-  --secondary: #5825cc;
+  --primary: #ffd249;
+  --primary-hover: #ffdf71;
+  --primary-foreground: #211b45;
+  --secondary: #534ca9;
   --secondary-foreground: var(--foreground);
-  --muted: #351966;
-  --muted-foreground: #dcd8e6;
+  --muted: #3c3789;
+  --muted-foreground: #e1dcf8;
   --accent: var(--secondary);
   --accent-foreground: var(--foreground);
   --destructive: #ffb4bc;
-  --border: #866ab4;
-  --input: #b3aac9;
+  --border: #9289cf;
+  --input: #bcb3ed;
+  --highlight: #80e6e2;
   --ring: var(--primary);
   --chart-1: #b99df8;
   --chart-2: #63e3c2;
   --chart-3: var(--primary);
   --chart-4: #f4a8d7;
   --chart-5: #97c2ff;
-  --radius: 0.625rem;
+  --radius: 0.375rem;
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);

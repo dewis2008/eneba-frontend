@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Package } from "lucide-react";
+import { LogOut, Package, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type MouseEvent } from "react";
@@ -48,7 +48,7 @@ export function AccountControls({ mobile = false, onNavigate }: AccountControlsP
 
   const layout = cn(
     "relative min-w-0 items-center gap-2",
-    mobile ? "grid rounded-lg border border-border/60 p-3" : "hidden shrink-0 wide:flex",
+    mobile ? (session.status === "guest" ? "flex px-3 py-2" : "grid rounded-lg border border-border/60 p-3") : "hidden shrink-0 wide:flex",
   );
 
   if (session.status === "loading") {
@@ -89,14 +89,16 @@ export function AccountControls({ mobile = false, onNavigate }: AccountControlsP
           )}
         </>
       ) : (
-        <>
-          <Button asChild variant="outline">
-            <Link href="/login" onClick={(event) => goToAccount(event, "/login")}>Log in</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/register" onClick={(event) => goToAccount(event, "/register")}>Register</Link>
-          </Button>
-        </>
+        <div className="flex items-center gap-2 whitespace-nowrap text-base font-medium">
+          <Link className="inline-flex items-center gap-3 rounded-sm hover:text-[#ffdc00] focus-visible:outline-2 focus-visible:outline-offset-4" href="/login" onClick={(event) => goToAccount(event, "/login")}>
+            <UserRound aria-hidden="true" className="size-7 shrink-0" strokeWidth={1.6} />
+            Log in
+          </Link>
+          <span aria-hidden="true" className="font-normal">|</span>
+          <Link className="rounded-sm hover:text-[#ffdc00] focus-visible:outline-2 focus-visible:outline-offset-4" href="/register" onClick={(event) => goToAccount(event, "/register")}>
+            Register
+          </Link>
+        </div>
       )}
     </div>
   );

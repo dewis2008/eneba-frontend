@@ -3,33 +3,23 @@ import type { PublicOffer } from "@/lib/api/catalog";
 import type { ApiPage } from "@/lib/api/types";
 import { productHref, type OfferQuery } from "@/lib/offer-query";
 import { CatalogPagination } from "./catalog-pagination";
-import { OfferFilters } from "./offer-filters";
 import { OfferRow } from "./offer-row";
 
 type OfferListProps = {
   slug: string;
   query: OfferQuery;
-  currency: string;
   errors: string[];
   offers?: ApiPage<PublicOffer>;
-  hasAvailableOffers: boolean;
 };
 
-export function OfferList({ slug, query, currency, errors, offers, hasAvailableOffers }: OfferListProps) {
+export function OfferList({ slug, query, errors, offers }: OfferListProps) {
   return (
-    <section id="seller-offers" aria-labelledby="seller-offers-title" className="grid min-w-0 gap-4">
+    <section id="seller-offers" aria-labelledby="seller-offers-title" className="grid min-w-0 gap-4 lg:max-w-[calc(100%-22rem)] xl:max-w-[calc(100%-24rem)]">
       <h2 id="seller-offers-title" className="text-2xl leading-tight font-bold tracking-tight">
         Seller offers
       </h2>
-      <OfferFilters
-        key={productHref(slug, query)}
-        slug={slug}
-        query={query}
-        currency={currency}
-        sellerName={query.seller ? offers?.data[0]?.seller.display_name : undefined}
-      />
       {errors.length > 0 && (
-        <Feedback title="Check the offer filters" variant="error" announce>
+        <Feedback title="Check pagination" variant="error" announce>
           <ul className="list-disc space-y-1 pl-5">
             {errors.map((error) => <li key={error}>{error}</li>)}
           </ul>
@@ -47,18 +37,13 @@ export function OfferList({ slug, query, currency, errors, offers, hasAvailableO
                   key={offer.id}
                   offer={offer}
                   returnHref={`${productHref(slug, query)}#offer-${offer.id}`}
-                  sellerHref={query.seller === offer.seller.slug ? undefined : productHref(slug, {
-                    ...query, seller: offer.seller.slug, page: undefined,
-                  })}
                 />
               ))}
             </ul>
           ) : offers.meta.total > 0 ? (
             <Feedback title="No offers on this page">Use pagination to return to the results.</Feedback>
-          ) : hasAvailableOffers ? (
-            <Feedback title="No offers match these filters">Try another seller or price range.</Feedback>
           ) : (
-            <Feedback title={`No available offers in ${currency}.`} />
+            <Feedback title="No available offers." />
           )}
           <CatalogPagination
             meta={offers.meta}
