@@ -137,6 +137,9 @@ export function CartView() {
                 </div>
               ))}
             </dl>
+            {subtotals.size === 1 && !busy && !readError && (
+              <Button asChild><Link href="/checkout">Continue to checkout</Link></Button>
+            )}
             {subtotals.size > 1 && (
               <p className="text-sm text-muted-foreground">Checkout requires offers in a single currency.</p>
             )}
