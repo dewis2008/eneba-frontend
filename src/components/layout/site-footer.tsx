@@ -3,7 +3,7 @@ import { PageContainer } from "./page-container";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border/55 bg-card">
+    <footer className="border-t border-border/55 bg-navigation">
       <PageContainer className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-4">
         <span className="text-sm font-semibold text-muted-foreground">
           Game Key Marketplace

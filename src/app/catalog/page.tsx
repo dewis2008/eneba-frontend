@@ -5,7 +5,7 @@ import { CatalogPagination } from "@/components/catalog/catalog-pagination";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { PageContainer } from "@/components/layout/page-container";
 import { Feedback } from "@/components/ui/feedback";
-import { getProducts } from "@/lib/api/catalog";
+import { getCatalogFilterOptions, getProducts } from "@/lib/api/catalog";
 import { catalogHref, parseCatalogQuery } from "@/lib/catalog-query";
 
 export const metadata: Metadata = {
@@ -20,13 +20,16 @@ type CatalogPageProps = {
 export default async function CatalogPage({ searchParams }: CatalogPageProps) {
   await connection();
   const { query, errors } = parseCatalogQuery(await searchParams);
-  const result = errors.length === 0 ? await getProducts(query) : undefined;
+  const [result, options] = await Promise.all([
+    errors.length === 0 ? getProducts(query) : undefined,
+    getCatalogFilterOptions(),
+  ]);
 
   return (
     <PageContainer className="grid gap-6 py-8 sm:py-12">
       <h1 className="text-2xl font-bold tracking-tight sm:text-[1.6875rem] wide:text-3xl">Game catalog</h1>
       <div className="grid gap-5 min-[875px]:grid-cols-[220px_minmax(0,1fr)]">
-        <CatalogFilters query={query} />
+        <CatalogFilters query={query} options={options} />
         <section aria-labelledby="catalog-results" className="grid min-w-0 content-start gap-4">
           <h2 id="catalog-results" className="text-lg font-semibold [overflow-wrap:anywhere]">
             {query.q ? `Results for “${query.q}”` : "All games"}
@@ -44,7 +47,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
                 {result.meta.total} {result.meta.total === 1 ? "game" : "games"} found
               </p>
               {result.data.length > 0 ? (
-                <ProductGrid products={result.data} labelledBy="catalog-results" eagerCover layout="results" currency={query.currency} />
+                <ProductGrid products={result.data} labelledBy="catalog-results" eagerCover layout="results" />
               ) : (
                 <Feedback title={result.meta.total > 0 ? "No games on this page" : "No matching games"}>
                   {result.meta.total > 0

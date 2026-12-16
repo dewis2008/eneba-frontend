@@ -18,11 +18,10 @@ test("searches the live catalog and follows a keyboard suggestion to seller offe
   await expect(page).toHaveURL(/\/products\/hades$/);
   await expect(page.getByRole("heading", { name: "Hades", exact: true })).toBeVisible();
 
-  await page.getByRole("link", { name: "Filter offers from Northstar Keys" }).click();
-  await expect(page).toHaveURL(/seller=northstar-keys/);
   const offers = page.getByRole("region", { name: "Seller offers" });
-  await expect(offers.getByText("1 offer found")).toBeVisible();
+  await expect(offers.getByText("Northstar Keys")).toBeVisible();
   await expect(offers.getByText("€14.74")).toBeVisible();
+  await expect(offers.getByRole("textbox")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Hades" }).getByText("€12.99")).toBeVisible();
 });
 
@@ -129,7 +128,7 @@ test("keeps long product and seller names readable in a narrow layout", async ({
 
   await page.goto("/products/hades");
   const product = page.getByRole("heading", { name: "Hades", exact: true });
-  const seller = page.getByRole("link", { name: "Filter offers from Pixel Vault" });
+  const seller = page.getByRole("region", { name: "Seller offers" }).getByText("Pixel Vault");
   await expect(product).toBeVisible();
   await expect(seller).toBeVisible();
   // Stress the layout without editing the seeded catalog.

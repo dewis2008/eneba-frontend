@@ -7,26 +7,25 @@ import { ProductCover } from "./product-cover";
 type ProductCardProps = {
   product: PricedProduct;
   eagerCover?: boolean;
-  currency?: string;
 };
 
-export function ProductCard({ product, eagerCover, currency }: ProductCardProps) {
+export function ProductCard({ product, eagerCover }: ProductCardProps) {
   return (
-    <article className="group/product relative flex h-full min-w-0 items-start overflow-hidden rounded-xl border border-border/70 bg-card p-2 focus-within:ring-2 focus-within:ring-ring min-[601px]:flex-col min-[601px]:p-0">
+    <article className="group/product relative flex h-full min-w-0 items-start overflow-hidden rounded-md border border-border/80 bg-card p-2 hover:border-highlight focus-within:ring-2 focus-within:ring-ring min-[601px]:flex-col min-[601px]:p-0">
       <ProductCover
         source={product.image_url}
         eager={eagerCover}
-        className="w-[70px] rounded-md min-[601px]:w-full min-[601px]:rounded-none"
+        className="w-[70px] rounded-sm min-[601px]:w-full min-[601px]:rounded-none min-[601px]:border-b min-[601px]:border-border/65"
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-2 px-3 py-1 min-[601px]:w-full min-[601px]:p-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-3 py-1 min-[601px]:w-full min-[601px]:p-3.5">
         <p className="flex flex-wrap gap-x-2 gap-y-1 text-xs font-semibold text-muted-foreground">
           <span>{product.platform}</span>
           <span className="before:mr-2 before:content-['·']">{product.region}</span>
         </p>
-        <h3 className="text-sm leading-5 font-semibold [overflow-wrap:anywhere]">
+        <h3 className="text-base leading-5 font-semibold [overflow-wrap:anywhere]">
           <Link
-            href={productHref(product.slug, { currency })}
-            className="after:absolute after:inset-0 after:z-10 hover:underline"
+            href={productHref(product.slug)}
+            className="underline-offset-4 after:absolute after:inset-0 after:z-10 hover:underline"
           >
             {product.name}
           </Link>

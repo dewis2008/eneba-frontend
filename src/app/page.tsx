@@ -22,11 +22,11 @@ async function HomepageCollections() {
   const blocks = (await getHomepage()).filter((block) => block.products.length > 0);
 
   return (
-    <PageContainer className="grid gap-8 py-8 sm:gap-12 sm:py-12">
+    <PageContainer className="grid grid-cols-[minmax(0,1fr)]">
       <h1 className="sr-only">Game Key Marketplace</h1>
       {blocks.length > 0 ? (
         blocks.map((block, index) => (
-          <HomepageSection key={block.id} block={block} lead={index === 0} />
+          <HomepageSection key={block.id} block={block} lead={index === 0} alternate={index % 2 === 1} />
         ))
       ) : (
         <Feedback title="No games to show yet">

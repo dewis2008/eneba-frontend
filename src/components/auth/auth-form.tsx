@@ -117,7 +117,7 @@ export function AuthForm({ mode, destination }: { mode: "login" | "register"; de
   }
 
   return (
-    <section aria-labelledby="auth-title" className="w-full max-w-md rounded-2xl border bg-card p-5 sm:p-8">
+    <section aria-labelledby="auth-title" className="login-card">
       <h1 id="auth-title" className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
       {session.status === "loading" || session.status === "signed-in" ? (
         <p role="status" className="mt-4 text-muted-foreground">
@@ -126,7 +126,7 @@ export function AuthForm({ mode, destination }: { mode: "login" | "register"; de
       ) : (
         <>
           <p className="mt-2 text-sm text-muted-foreground">
-            {registering ? "Already have an account?" : "New to the marketplace?"}{" "}
+            {registering ? "Already have an account?" : "New user?"}{" "}
             <Link
               href={authHref(registering ? "/login" : "/register", destination)}
               className="font-semibold text-primary underline-offset-4 hover:underline"

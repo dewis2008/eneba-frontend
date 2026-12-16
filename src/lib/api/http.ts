@@ -1,6 +1,6 @@
 import { ApiError, type FieldErrors } from "./types";
 
-type QueryValue = string | number | boolean | null | undefined;
+type QueryValue = string | number | boolean | string[] | null | undefined;
 
 export interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
@@ -42,7 +42,9 @@ function buildUrl(path: string, query: RequestOptions["query"]): URL {
   }
 
   for (const [name, value] of Object.entries(query ?? {})) {
-    if (value !== null && value !== undefined) {
+    if (Array.isArray(value)) {
+      value.forEach((item) => url.searchParams.append(`${name}[]`, item));
+    } else if (value !== null && value !== undefined) {
       url.searchParams.set(name, String(value));
     }
   }

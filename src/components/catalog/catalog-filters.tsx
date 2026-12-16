@@ -5,14 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { useEffect, useId, useState, type FormEvent } from "react";
+import type { CatalogFilterOptions } from "@/lib/api/catalog";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import {
-  catalogHref, catalogPriceBounds, catalogPriceInput, catalogSorts, catalogTextLimits,
+  catalogHref, catalogPriceBounds, catalogPriceInput, catalogSorts,
   isCatalogSort, type CatalogQuery,
 } from "@/lib/catalog-query";
 
-function FilterForm({ query, onApply }: { query: CatalogQuery; onApply?: () => void }) {
+function FilterForm({ query, options, onApply }: { query: CatalogQuery; options: CatalogFilterOptions; onApply?: () => void }) {
   const router = useRouter();
   const id = useId();
   const [errors, setErrors] = useState<{ min?: string; max?: string }>({});
@@ -40,9 +41,9 @@ function FilterForm({ query, onApply }: { query: CatalogQuery; onApply?: () => v
       currency: query.currency,
       per_page: query.per_page,
       sort: isCatalogSort(sort) && sort !== "name_asc" ? sort : undefined,
-      platform: read("platform"),
-      region: read("region"),
-      edition: read("edition"),
+      platform: form.getAll("platform").map(String),
+      region: form.getAll("region").map(String),
+      edition: form.getAll("edition").map(String),
       min_price_minor: min,
       max_price_minor: max,
     }));
@@ -63,9 +64,19 @@ function FilterForm({ query, onApply }: { query: CatalogQuery; onApply?: () => v
           ))}
         </select>
       </div>
-      <Field id={`${id}-platform`} label="Platform" name="platform" defaultValue={query.platform} maxLength={catalogTextLimits.platform} />
-      <Field id={`${id}-region`} label="Region" name="region" defaultValue={query.region} maxLength={catalogTextLimits.region} />
-      <Field id={`${id}-edition`} label="Edition" name="edition" defaultValue={query.edition} maxLength={catalogTextLimits.edition} />
+      {(["platform", "edition", "region"] as const).map((field) => (
+        <fieldset key={field} className="grid gap-2 border-t pt-4">
+          <legend className="px-1 text-sm font-semibold capitalize">{field}</legend>
+          <div className="grid max-h-48 gap-2 overflow-y-auto">
+            {Array.from(new Set([...options[field], ...(query[field] ?? [])])).map((value) => (
+              <label key={value} className="flex cursor-pointer items-center gap-2 text-sm">
+                <input type="checkbox" name={field} value={value} defaultChecked={query[field]?.includes(value)} className="size-4 accent-primary" />
+                <span>{value}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
       <Field
         id={`${id}-min`} label={`Minimum price (${currency})`} name="min_price_minor"
         inputMode="decimal" defaultValue={catalogPriceInput(query.min_price_minor, currency)} error={errors.min}
@@ -84,7 +95,7 @@ function FilterForm({ query, onApply }: { query: CatalogQuery; onApply?: () => v
   );
 }
 
-export function CatalogFilters({ query }: { query: CatalogQuery }) {
+export function CatalogFilters({ query, options }: { query: CatalogQuery; options: CatalogFilterOptions }) {
   const [open, setOpen] = useState(false);
   const formKey = catalogHref(query);
 
@@ -99,7 +110,7 @@ export function CatalogFilters({ query }: { query: CatalogQuery }) {
     <>
       <aside aria-label="Catalog filters" className="hidden self-start rounded-xl border bg-card p-4 min-[875px]:block">
         <h2 className="mb-5 text-lg font-bold">Sort and filter</h2>
-        <FilterForm key={formKey} query={query} />
+        <FilterForm key={formKey} query={query} options={options} />
       </aside>
 
       <div className="min-[875px]:hidden">
@@ -120,7 +131,7 @@ export function CatalogFilters({ query }: { query: CatalogQuery }) {
                   </Button>
                 </Dialog.Close>
               </div>
-              <FilterForm key={formKey} query={query} onApply={() => setOpen(false)} />
+              <FilterForm key={formKey} query={query} options={options} onApply={() => setOpen(false)} />
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
