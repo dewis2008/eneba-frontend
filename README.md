@@ -1,6 +1,6 @@
 # Eneba Marketplace Frontend
 
-Next.js App Router storefront for the Laravel marketplace API. Browse the catalog, compare seller offers, and create a buyer account or log in.
+Next.js App Router storefront for the Laravel marketplace API. Browse the catalog, compare seller offers, and complete a simulated purchase to receive digital keys.
 
 ## Local setup
 
@@ -35,7 +35,7 @@ npm run build
 npx tsc --noEmit
 ```
 
-With Laravel running, verify the API independently of the starter page. Substitute the published origin if it differs from the example.
+With Laravel running, verify the API independently of the storefront. Substitute the published origin if it differs from the example.
 
 ```sh
 curl -i -H 'Accept: application/json' http://localhost:8000/up
@@ -44,6 +44,27 @@ curl -i -H 'Accept: application/json' http://localhost:8000/api/me
 ```
 
 Expect `200` from health and homepage, a `data` array from homepage, and `401` from the account endpoint without a session cookie.
+
+### Browser tests
+
+The Chromium suite registers a fresh buyer, creates one simulated order, and uses one seeded demo key on a successful run. Use a disposable Laravel database with the demo catalog. To run a separate Sail stack from the backend checkout, give it its own Compose project and published ports. Use an existing local backend `.env` configured as described in the backend README, with `FRONTEND_URL=http://localhost:5173` and an application key and product-key HMAC secret.
+
+```sh
+export COMPOSE_PROJECT_NAME=eneba-e2e APP_PORT=8001 VITE_PORT=5175
+export FORWARD_DB_PORT=13386 FORWARD_REDIS_PORT=16389
+./vendor/bin/sail up -d --wait
+./vendor/bin/sail artisan migrate --seed
+```
+
+Run `./vendor/bin/sail artisan schedule:work` and `./vendor/bin/sail artisan queue:work` in terminals using the same Compose settings. Use a fresh project name for a fresh database and stock. In the frontend checkout, install Chromium, build against the disposable API origin, and run the suite.
+
+```sh
+npx playwright install chromium
+NEXT_PUBLIC_API_ORIGIN=http://localhost:8001 npm run build
+npm run test:e2e
+```
+
+Playwright starts the production build at `http://localhost:5173`. To verify an already running demo deployment backed by disposable stock, set `E2E_BASE_URL` to its storefront URL before running the suite. Verify credentialed requests and the purchase flow there with its actual frontend and API origins before release.
 
 ## Deployment configuration
 
