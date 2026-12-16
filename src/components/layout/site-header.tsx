@@ -1,6 +1,7 @@
 import { Gamepad2 } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AccountControls } from "@/components/auth/account-controls";
 import { HeaderSearch } from "./header-search";
 import { MobileNavigation } from "./mobile-navigation";
 import { PageContainer } from "./page-container";
@@ -38,6 +39,7 @@ export function SiteHeader() {
           </Link>
         </nav>
 
+        <AccountControls />
         <MobileNavigation />
       </PageContainer>
     </header>

@@ -1,6 +1,6 @@
 # Eneba Marketplace Frontend
 
-Next.js App Router frontend for the Laravel marketplace API. The current checkpoint provides the local setup and shared HTTP client. The starter page is the entry point for the storefront layout in the next checkpoint.
+Next.js App Router storefront for the Laravel marketplace API. Browse the catalog, compare seller offers, and create a buyer account or log in.
 
 ## Local setup
 
@@ -23,7 +23,7 @@ Open [the frontend](http://localhost:5173). The backend example publishes Larave
 
 ## API client
 
-Use `getPublic` from `@/lib/api/public` for public GET requests from Server or Client Components. Use `requestInBrowser` from `@/lib/api/browser` for credentialed requests from Client Components. Both perform uncached requests. Supply query parameters through `query`, an abort signal through `signal`, and request headers through `headers` on browser calls. Browser writes send JSON when given a `body`. The account checkpoint will initialize Sanctum CSRF cookies and pass the CSRF header through this client.
+Use `getPublic` from `@/lib/api/public` for public GET requests from Server or Client Components. Use `requestInBrowser` from `@/lib/api/browser` for credentialed requests from Client Components. Both perform uncached requests. Supply query parameters through `query`, an abort signal through `signal`, and additional request headers through `headers` on browser calls. Browser writes send JSON when given a `body`. The client sends the decoded Sanctum CSRF cookie on writes and refreshes the cookie before retrying a rejected `419` once.
 
 Request the full response shape using a plain type, `ApiResource<T>`, or `ApiPage<T>`. Set `response: "empty"` for successful responses with an empty body, including Laravel's empty `201` and `204` responses. `ApiError` exposes a failure kind, the HTTP status when available, and Laravel field errors when present. Cancellation preserves the original abort error. Refer to `eneba-backend/docs/openapi.yaml` for individual endpoints.
 

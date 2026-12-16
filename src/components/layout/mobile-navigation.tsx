@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { Dialog } from "radix-ui";
 import { useEffect, useState } from "react";
+import { AccountControls } from "@/components/auth/account-controls";
 import { Button } from "@/components/ui/button";
 
 export function MobileNavigation() {
@@ -49,6 +50,7 @@ export function MobileNavigation() {
               </Link>
             </Dialog.Close>
           </nav>
+          <AccountControls mobile onNavigate={() => setOpen(false)} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

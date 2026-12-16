@@ -29,7 +29,7 @@ export interface ApiPage<T> extends ApiResource<T[]> {
 export type FieldErrors = Record<string, string[]>;
 
 interface ApiErrorDetails {
-  kind: "http" | "network" | "response";
+  kind: "http" | "network" | "response" | "redirect" | "csrf";
   status: number | null;
   errors?: FieldErrors;
 }

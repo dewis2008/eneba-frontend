@@ -123,7 +123,7 @@ export async function request<T>(
   }
 
   if (response.type === "opaqueredirect") {
-    throw new ApiError("The API returned an unexpected redirect.", { kind: "response", status: null });
+    throw new ApiError("The API returned an unexpected redirect.", { kind: "redirect", status: null });
   }
 
   if (!response.ok) {
