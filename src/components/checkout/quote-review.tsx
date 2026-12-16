@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useCart } from "@/components/cart/cart-provider";
+import { ProductCover } from "@/components/catalog/product-cover";
 import { useSession } from "@/components/auth/session-provider";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
@@ -29,24 +31,35 @@ function quoteFailure(error: unknown): Review {
 }
 
 function QuoteDetails({ quote }: { quote: CheckoutQuote }) {
+  const { cart, details } = useCart();
   return (
     <ul role="list" aria-label="Quoted offers" className="grid gap-3">
-      {quote.items.map((item) => (
-        <li key={item.cart_item_id} className="flex flex-wrap items-baseline justify-between gap-3 rounded-xl border bg-card p-4">
-          <div className="grid gap-1">
-            <h2 className="font-semibold">Offer #{item.offer_id}</h2>
-            <p className="text-sm text-muted-foreground">
-              {item.quantity} × {formatMinorMoney(item.unit_price_minor, quote.currency)}
-            </p>
-          </div>
-          <p className="font-bold tabular-nums">{formatMinorMoney(item.quantity * item.unit_price_minor, quote.currency)}</p>
-        </li>
-      ))}
+      {quote.items.map((item) => {
+        const cartItem = cart?.items.find((line) => line.offer_id === item.offer_id);
+        const name = item.product_name ?? cartItem?.product_name ?? details[item.offer_id]?.name;
+        const image = cartItem?.product_image_url ?? details[item.offer_id]?.image ?? null;
+        return (
+          <li key={item.cart_item_id} className="flex min-w-0 items-start gap-4 rounded-xl border bg-card p-4">
+            <ProductCover source={image} alt={name ? `${name} cover` : ""} className="w-16 sm:w-20" />
+            <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-3">
+              <div className="grid min-w-0 gap-1">
+                <h2 className="font-semibold [overflow-wrap:anywhere]">{name ?? `Offer #${item.offer_id}`}</h2>
+                {name && <p className="text-sm text-muted-foreground">Offer #{item.offer_id}</p>}
+                <p className="text-sm text-muted-foreground">
+                  {item.quantity} × {formatMinorMoney(item.unit_price_minor, quote.currency)}
+                </p>
+              </div>
+              <p className="font-bold tabular-nums">{formatMinorMoney(item.quantity * item.unit_price_minor, quote.currency)}</p>
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
 function BuyerQuoteReview({ buyerId }: { buyerId: number }) {
+  const { refresh: refreshCart } = useCart();
   const router = useRouter();
   const [review, setReview] = useState<Review>({ kind: "loading" });
   const [notice, setNotice] = useState<string>();
@@ -136,6 +149,7 @@ function BuyerQuoteReview({ buyerId }: { buyerId: number }) {
       setReview({ kind: "recovery", attempt });
       try {
         const order = await placeOrder(attempt.token, attempt.key);
+        await refreshCart();
         try {
           saveCheckoutAttempt(buyerId, { orderId: order.id });
         } catch {
@@ -166,7 +180,7 @@ function BuyerQuoteReview({ buyerId }: { buyerId: number }) {
 
   return (
     <div className="grid min-w-0 gap-5">
-      <CheckoutSteps current="Review" />
+      <CheckoutSteps current="Review & payment" />
       {notice && <Feedback title={notice} announce />}
       {review.kind === "loading" && <p role="status" className="text-muted-foreground">Getting your checkout quote…</p>}
       {review.kind === "error" && (

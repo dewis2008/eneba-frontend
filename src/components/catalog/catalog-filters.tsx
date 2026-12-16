@@ -1,10 +1,9 @@
 "use client";
 
-import { SlidersHorizontal, X } from "lucide-react";
-import Link from "next/link";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { CatalogFilterOptions } from "@/lib/api/catalog";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -13,30 +12,42 @@ import {
   isCatalogSort, type CatalogQuery,
 } from "@/lib/catalog-query";
 
-function FilterForm({ query, options, onApply }: { query: CatalogQuery; options: CatalogFilterOptions; onApply?: () => void }) {
+function FilterForm({ query, options }: { query: CatalogQuery; options: CatalogFilterOptions }) {
   const router = useRouter();
   const id = useId();
   const [errors, setErrors] = useState<{ min?: string; max?: string }>({});
   const currency = query.currency ?? "EUR";
-  const resetHref = catalogHref({ q: query.q, currency: query.currency, per_page: query.per_page });
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  function apply(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || form.contains(document.activeElement) || timer.current) return;
+    for (const field of ["platform", "edition", "region"] as const) {
+      form.querySelectorAll<HTMLInputElement>(`input[name="${field}"]`).forEach((input) => {
+        input.checked = query[field]?.includes(input.value) ?? false;
+      });
+    }
+    const sort = form.elements.namedItem("sort") as HTMLSelectElement | null;
+    const min = form.elements.namedItem("min_price_minor") as HTMLInputElement | null;
+    const max = form.elements.namedItem("max_price_minor") as HTMLInputElement | null;
+    if (sort) sort.value = query.sort ?? "name_asc";
+    if (min) min.value = catalogPriceInput(query.min_price_minor, currency);
+    if (max) max.value = catalogPriceInput(query.max_price_minor, currency);
+  }, [query, currency]);
+
+  function apply(element: HTMLFormElement) {
+    const form = new FormData(element);
     const read = (field: string) => String(form.get(field) ?? "").trim();
     const { min, max, errors: nextErrors } = catalogPriceBounds(
       read("min_price_minor"), read("max_price_minor"), currency,
     );
     setErrors(nextErrors);
-    const invalidField = nextErrors.min ? "min_price_minor" : nextErrors.max ? "max_price_minor" : undefined;
-    if (invalidField) {
-      (event.currentTarget.elements.namedItem(invalidField) as HTMLInputElement | null)?.focus();
-      return;
-    }
+    if (nextErrors.min || nextErrors.max) return;
 
     const sort = read("sort");
-    onApply?.();
-    router.push(catalogHref({
+    router.replace(catalogHref({
       q: query.q,
       currency: query.currency,
       per_page: query.per_page,
@@ -49,47 +60,58 @@ function FilterForm({ query, options, onApply }: { query: CatalogQuery; options:
     }));
   }
 
+  function change(event: FormEvent<HTMLFormElement>) {
+    const element = event.currentTarget;
+    const target = event.target as HTMLInputElement;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    if (target.name === "min_price_minor" || target.name === "max_price_minor") {
+      timer.current = setTimeout(() => { timer.current = null; apply(element); }, 500);
+    } else {
+      apply(element);
+    }
+  }
+
   return (
-    <form action="/catalog" onSubmit={apply} className="grid gap-4">
-      <div className="grid gap-2">
-        <label htmlFor={`${id}-sort`} className="text-sm font-semibold">Sort by</label>
+    <form ref={formRef} action="/catalog" onChange={change} onSubmit={(event) => { event.preventDefault(); if (timer.current) clearTimeout(timer.current); timer.current = null; apply(event.currentTarget); }} className="text-white">
+      <details open data-price-section className="group border-b-2 border-[#4015a5] bg-[#5023c6]">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-5 py-4 text-base font-bold marker:content-none focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-white [&::-webkit-details-marker]:hidden">
+          Price range ({currency}) <ChevronDown aria-hidden="true" className="size-5 shrink-0 group-open:rotate-180" />
+        </summary>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 px-5 pb-5">
+          <Field id={`${id}-min`} label={<span className="sr-only">Minimum price ({currency})</span>} name="min_price_minor" inputMode="decimal" defaultValue={catalogPriceInput(query.min_price_minor, currency)} error={errors.min} className="rounded-none border-[#341087] bg-[#401a9c] px-2 text-white placeholder:text-white/60" />
+          <span aria-hidden="true" className="pt-3">-</span>
+          <Field id={`${id}-max`} label={<span className="sr-only">Maximum price ({currency})</span>} name="max_price_minor" inputMode="decimal" defaultValue={catalogPriceInput(query.max_price_minor, currency)} error={errors.max} className="rounded-none border-[#341087] bg-[#401a9c] px-2 text-white placeholder:text-white/60" />
+        </div>
+      </details>
+      {(["platform", "edition", "region"] as const).map((field) => (
+        <details key={field} open className="group border-b-2 border-[#4015a5] bg-[#5023c6]">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-5 py-4 text-base font-bold capitalize marker:content-none focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-white [&::-webkit-details-marker]:hidden">
+            {field === "platform" ? "Platforms" : field === "region" ? "Regions" : "Edition"}
+            <ChevronDown aria-hidden="true" className="size-5 shrink-0 group-open:rotate-180" />
+          </summary>
+          <div className="grid max-h-48 gap-3 overflow-y-auto px-5 pb-5">
+            {Array.from(new Set([...options[field], ...(query[field] ?? [])])).map((value) => (
+              <label key={value} className="flex cursor-pointer items-center gap-2 text-sm">
+                <input type="checkbox" name={field} value={value} defaultChecked={query[field]?.includes(value)} className="size-4 accent-[#6ee7c8]" />
+                <span>{value}</span>
+              </label>
+            ))}
+          </div>
+        </details>
+      ))}
+      <div className="grid gap-2 bg-[#5023c6] px-5 py-4">
+        <label htmlFor={`${id}-sort`} className="text-base font-bold">Sort by</label>
         <select
           id={`${id}-sort`}
           name="sort"
           defaultValue={query.sort ?? "name_asc"}
-          className="min-h-11 w-full rounded-lg border border-input bg-background px-2 text-sm text-foreground"
+          className="min-h-11 w-full border border-[#341087] bg-[#401a9c] px-2 text-sm text-white"
         >
           {Object.entries(catalogSorts).map(([value, name]) => (
             <option key={value} value={value}>{name}</option>
           ))}
         </select>
-      </div>
-      {(["platform", "edition", "region"] as const).map((field) => (
-        <fieldset key={field} className="grid gap-2 border-t pt-4">
-          <legend className="px-1 text-sm font-semibold capitalize">{field}</legend>
-          <div className="grid max-h-48 gap-2 overflow-y-auto">
-            {Array.from(new Set([...options[field], ...(query[field] ?? [])])).map((value) => (
-              <label key={value} className="flex cursor-pointer items-center gap-2 text-sm">
-                <input type="checkbox" name={field} value={value} defaultChecked={query[field]?.includes(value)} className="size-4 accent-primary" />
-                <span>{value}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ))}
-      <Field
-        id={`${id}-min`} label={`Minimum price (${currency})`} name="min_price_minor"
-        inputMode="decimal" defaultValue={catalogPriceInput(query.min_price_minor, currency)} error={errors.min}
-      />
-      <Field
-        id={`${id}-max`} label={`Maximum price (${currency})`} name="max_price_minor"
-        inputMode="decimal" defaultValue={catalogPriceInput(query.max_price_minor, currency)} error={errors.max}
-      />
-      <div className="grid gap-1">
-        <Button type="submit">Apply filters</Button>
-        <Button asChild variant="ghost">
-          <Link href={resetHref} onClick={onApply}>Clear filters</Link>
-        </Button>
       </div>
     </form>
   );
@@ -97,7 +119,6 @@ function FilterForm({ query, options, onApply }: { query: CatalogQuery; options:
 
 export function CatalogFilters({ query, options }: { query: CatalogQuery; options: CatalogFilterOptions }) {
   const [open, setOpen] = useState(false);
-  const formKey = catalogHref(query);
 
   useEffect(() => {
     const rail = window.matchMedia("(min-width: 875px)");
@@ -108,9 +129,8 @@ export function CatalogFilters({ query, options }: { query: CatalogQuery; option
 
   return (
     <>
-      <aside aria-label="Catalog filters" className="hidden self-start rounded-xl border bg-card p-4 min-[875px]:block">
-        <h2 className="mb-5 text-lg font-bold">Sort and filter</h2>
-        <FilterForm key={formKey} query={query} options={options} />
+      <aside aria-label="Catalog filters" className="hidden self-start min-[875px]:block">
+        <FilterForm query={query} options={options} />
       </aside>
 
       <div className="min-[875px]:hidden">
@@ -131,7 +151,7 @@ export function CatalogFilters({ query, options }: { query: CatalogQuery; option
                   </Button>
                 </Dialog.Close>
               </div>
-              <FilterForm key={formKey} query={query} options={options} onApply={() => setOpen(false)} />
+              <FilterForm query={query} options={options} />
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>

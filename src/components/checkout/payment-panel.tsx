@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { Clock3, CreditCard, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useCart } from "@/components/cart/cart-provider";
 import { useSession } from "@/components/auth/session-provider";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
@@ -42,6 +44,7 @@ function finishHandoff(buyerId: number, orderId: number) {
 }
 
 function BuyerPaymentPanel({ orderId, buyerId }: { orderId: number; buyerId: number }) {
+  const { refresh: refreshCart } = useCart();
   const [view, setView] = useState<PaymentView>();
   const [problem, setProblem] = useState<"missing" | "load">();
   const [notice, setNotice] = useState<string>();
@@ -54,6 +57,7 @@ function BuyerPaymentPanel({ orderId, buyerId }: { orderId: number; buyerId: num
 
   useEffect(() => {
     const controller = new AbortController();
+    void refreshCart();
     void readPaymentView(orderId, controller.signal).then(
       (result) => {
         if (controller.signal.aborted) return;
@@ -71,7 +75,7 @@ function BuyerPaymentPanel({ orderId, buyerId }: { orderId: number; buyerId: num
       },
     );
     return () => controller.abort();
-  }, [buyerId, orderId]);
+  }, [buyerId, orderId, refreshCart]);
 
   async function refresh() {
     try {
@@ -144,8 +148,9 @@ function BuyerPaymentPanel({ orderId, buyerId }: { orderId: number; buyerId: num
   }
 
   return (
-    <div className="grid min-w-0 justify-items-start gap-5">
-      <CheckoutSteps current="Payment" />
+    <div className="grid min-w-0 gap-6">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Order checkout</h1>
+      <CheckoutSteps current="Review & payment" />
       {problem === "missing" ? (
         <>
           <Feedback title="This order is unavailable" variant="error" announce />
@@ -166,22 +171,37 @@ function BuyerPaymentPanel({ orderId, buyerId }: { orderId: number; buyerId: num
           <Button asChild><Link href="/catalog">Browse catalog</Link></Button>
         </>
       ) : (
-        <section aria-labelledby="payment-title" className="grid w-full max-w-xl gap-4 rounded-xl border bg-card p-5 sm:p-8">
-          <h2 id="payment-title" className="text-xl font-bold">Order #{order.id}</h2>
-          <p className="text-2xl font-bold tabular-nums">{formatMinorMoney(order.total_minor, order.currency)}</p>
-          {order.status === "confirmed" ? (
-            <p className="text-sm text-muted-foreground">Payment confirmed. Finish the order to complete delivery.</p>
-          ) : (
-            <>
-              <p className="text-sm text-muted-foreground">Reservation expires <CheckoutTime value={order.expires_at} />.</p>
-              <p className="text-sm text-muted-foreground">This is a demo payment. No money will be charged.</p>
-            </>
-          )}
-          {notice && <Feedback title={notice} variant="error" announce />}
-          <Button type="button" pending={busy === "payment"} disabled={Boolean(busy)} onClick={pay}>
-            {busy === "payment" ? "Checking payment…" : order.status === "confirmed" ? "Finish order" : "Simulate payment"}
-          </Button>
-        </section>
+        <div className="grid min-w-0 items-start gap-5 wide:grid-cols-[minmax(0,1.8fr)_minmax(19rem,1fr)]">
+          <section aria-labelledby="payment-title" className="bg-[#301078] p-5 sm:p-7">
+            <div className="flex items-start gap-4">
+              <span className="grid size-12 shrink-0 place-items-center bg-[#452094] text-[#80e6e2]"><CreditCard aria-hidden="true" /></span>
+              <div><p className="text-sm font-semibold text-[#c5b2eb]">Order #{order.id}</p><h2 id="payment-title" className="mt-1 text-2xl font-bold">{order.status === "confirmed" ? "Complete your order" : "Payment"}</h2></div>
+            </div>
+            {order.status === "confirmed" ? (
+              <div className="mt-7 bg-[#281068] p-5"><p className="font-semibold">Payment confirmed</p><p className="mt-2 text-sm leading-6 text-[#d5c6f3]">Finish your order to complete delivery.</p></div>
+            ) : (
+              <div className="mt-7 bg-[#281068] p-5">
+                <div className="flex items-center gap-2 font-semibold"><ShieldCheck size={20} aria-hidden="true" className="text-[#80e6e2]" /> Demo payment</div>
+                <p className="mt-2 text-sm leading-6 text-[#d5c6f3]">This is a demo payment. No money will be charged.</p>
+              </div>
+            )}
+            {order.status === "pending" && <p className="mt-5 flex items-center gap-2 text-sm text-[#d5c6f3]"><Clock3 size={17} aria-hidden="true" /> <span>Reservation expires <CheckoutTime value={order.expires_at} />.</span></p>}
+            {notice && <div className="mt-5"><Feedback title={notice} variant="error" announce /></div>}
+          </section>
+          <section aria-labelledby="payment-summary" className="bg-[#301078]">
+            <div className="grid gap-5 p-5 sm:p-6">
+              <h2 id="payment-summary" className="text-2xl font-bold">Summary</h2>
+              <div className="flex justify-between gap-3 text-sm text-[#d5c6f3]"><span>Order</span><span className="font-semibold text-white">#{order.id}</span></div>
+            </div>
+            <div className="grid gap-5 border-t border-white/10 p-5 sm:p-6">
+              <div className="flex items-baseline justify-between gap-3"><span className="font-bold">Total</span><span className="text-3xl font-bold tabular-nums">{formatMinorMoney(order.total_minor, order.currency)}</span></div>
+              <Button type="button" className="h-12 w-full rounded-none bg-[#ffdc00] text-base font-bold text-black hover:bg-[#ffe647]" pending={busy === "payment"} disabled={Boolean(busy)} onClick={pay}>
+                {busy === "payment" ? "Checking payment…" : order.status === "confirmed" ? "Finish order" : "Simulate payment"}
+              </Button>
+              <p className="text-sm leading-6 text-[#c5b2eb]">Your digital products will be available in your orders after payment.</p>
+            </div>
+          </section>
+        </div>
       )}
     </div>
   );

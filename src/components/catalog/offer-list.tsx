@@ -1,5 +1,5 @@
 import { Feedback } from "@/components/ui/feedback";
-import type { PublicOffer } from "@/lib/api/catalog";
+import type { Product, PublicOffer } from "@/lib/api/catalog";
 import type { ApiPage } from "@/lib/api/types";
 import { productHref, type OfferQuery } from "@/lib/offer-query";
 import { CatalogPagination } from "./catalog-pagination";
@@ -7,12 +7,13 @@ import { OfferRow } from "./offer-row";
 
 type OfferListProps = {
   slug: string;
+  product: Product;
   query: OfferQuery;
   errors: string[];
   offers?: ApiPage<PublicOffer>;
 };
 
-export function OfferList({ slug, query, errors, offers }: OfferListProps) {
+export function OfferList({ slug, product, query, errors, offers }: OfferListProps) {
   return (
     <section id="seller-offers" aria-labelledby="seller-offers-title" className="grid min-w-0 gap-4 lg:max-w-[calc(100%-22rem)] xl:max-w-[calc(100%-24rem)]">
       <h2 id="seller-offers-title" className="text-2xl leading-tight font-bold tracking-tight">
@@ -36,6 +37,7 @@ export function OfferList({ slug, query, errors, offers }: OfferListProps) {
                 <OfferRow
                   key={offer.id}
                   offer={offer}
+                  product={product}
                   returnHref={`${productHref(slug, query)}#offer-${offer.id}`}
                 />
               ))}

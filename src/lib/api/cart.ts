@@ -6,6 +6,9 @@ import type { ApiResource } from "./types";
 export interface CartItem {
   id: number;
   offer_id: number;
+  product_name?: string;
+  product_image_url?: string | null;
+  seller_name?: string;
   quantity: number;
   unit_price_minor: number;
   currency: string;
@@ -21,10 +24,10 @@ export async function getCart(signal?: AbortSignal): Promise<Cart> {
   return data;
 }
 
-export async function addCartOffer(offerId: number): Promise<Cart> {
+export async function putCartOffer(offerId: number, quantity: number): Promise<Cart> {
   const { data } = await requestInBrowser<ApiResource<Cart>>("/api/cart/items", {
     method: "POST",
-    body: { offer_id: offerId, quantity: 1 },
+    body: { offer_id: offerId, quantity },
   });
   return data;
 }
@@ -40,3 +43,5 @@ export async function updateCartItem(itemId: number, quantity: number): Promise<
 export function removeCartItem(itemId: number): Promise<void> {
   return requestInBrowser(`/api/cart/items/${itemId}`, { method: "DELETE", response: "empty" });
 }
+
+export function addCartOffer(offerId: number): Promise<Cart> { return putCartOffer(offerId, 1); }
