@@ -1,15 +1,17 @@
 import { Gamepad2 } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
+import { HeaderSearch } from "./header-search";
 import { MobileNavigation } from "./mobile-navigation";
 import { PageContainer } from "./page-container";
 
 export function SiteHeader() {
   return (
     <header className="border-b border-border/55 bg-card">
-      <PageContainer className="flex min-h-14 items-center justify-between gap-4 wide:min-h-20">
+      <PageContainer className="flex min-h-14 items-center justify-between gap-2 wide:gap-6 wide:min-h-20">
         <Link
           href="/"
-          className="flex min-h-11 items-center gap-3 rounded-sm font-bold tracking-tight"
+          className="flex min-h-11 items-center gap-2 rounded-sm text-sm font-bold tracking-tight wide:gap-3 wide:text-base"
         >
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
             <Gamepad2 aria-hidden="true" size={18} />
@@ -17,12 +19,22 @@ export function SiteHeader() {
           Game Key Marketplace
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden wide:block">
+        <Suspense>
+          <HeaderSearch />
+        </Suspense>
+
+        <nav aria-label="Main navigation" className="hidden items-center wide:flex">
           <Link
             href="/"
             className="inline-flex min-h-11 items-center rounded-md px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground motion-reduce:transition-none"
           >
             Home
+          </Link>
+          <Link
+            href="/catalog"
+            className="inline-flex min-h-11 items-center rounded-md px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground motion-reduce:transition-none"
+          >
+            Catalog
           </Link>
         </nav>
 

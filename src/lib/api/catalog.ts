@@ -1,5 +1,6 @@
+import type { CatalogQuery } from "../catalog-query";
 import { getPublic } from "./public";
-import type { ApiResource } from "./types";
+import type { ApiPage, ApiResource } from "./types";
 
 export interface Product {
   id: number;
@@ -30,4 +31,8 @@ export interface HomepageBlock {
 export async function getHomepage(): Promise<HomepageBlock[]> {
   const { data } = await getPublic<ApiResource<HomepageBlock[]>>("/api/homepage");
   return data;
+}
+
+export function getProducts(query: CatalogQuery, signal?: AbortSignal): Promise<ApiPage<PricedProduct>> {
+  return getPublic("/api/products", { query, signal });
 }

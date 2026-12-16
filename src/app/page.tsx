@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { connection } from "next/server";
 import { HomepageSection } from "@/components/catalog/homepage-section";
 import { PageContainer } from "@/components/layout/page-container";
@@ -17,7 +19,10 @@ export default async function Home() {
         ))
       ) : (
         <Feedback title="No games to show yet">
-          Check back later for new collections.
+          <p>Check back later for new collections.</p>
+          <Button asChild variant="link" className="mt-2 px-0">
+            <Link href="/catalog">Browse catalog</Link>
+          </Button>
         </Feedback>
       )}
     </PageContainer>
