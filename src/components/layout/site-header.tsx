@@ -1,4 +1,4 @@
-import { Gamepad2 } from "lucide-react";
+import { Gamepad2, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccountControls } from "@/components/auth/account-controls";
@@ -36,6 +36,13 @@ export function SiteHeader() {
             className="inline-flex min-h-11 items-center rounded-md px-4 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground motion-reduce:transition-none"
           >
             Catalog
+          </Link>
+          <Link
+            href="/cart"
+            aria-label="Cart"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground motion-reduce:transition-none"
+          >
+            <ShoppingCart aria-hidden="true" size={20} />
           </Link>
         </nav>
 

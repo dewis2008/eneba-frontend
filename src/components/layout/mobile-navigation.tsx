@@ -49,6 +49,11 @@ export function MobileNavigation() {
                 Catalog
               </Link>
             </Dialog.Close>
+            <Dialog.Close asChild>
+              <Link href="/cart" className="flex min-h-11 items-center rounded-md px-3 font-semibold hover:bg-muted">
+                Cart
+              </Link>
+            </Dialog.Close>
           </nav>
           <AccountControls mobile onNavigate={() => setOpen(false)} />
         </Dialog.Content>
