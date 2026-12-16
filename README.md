@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Eneba Marketplace Frontend
 
-## Getting Started
+Next.js App Router frontend for the Laravel marketplace API. The current checkpoint provides the local setup and shared HTTP client. The starter page is the entry point for the storefront layout in the next checkpoint.
 
-First, run the development server:
+## Local setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Use Node.js 24 and npm. Set up the backend, including its application key and `PRODUCT_KEY_HMAC_SECRET`, using the setup guide in `eneba-backend/README.md`. Start Laravel and seed the demo catalog from that checkout.
+
+```sh
+./vendor/bin/sail up -d --wait
+./vendor/bin/sail artisan migrate --seed
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+In this frontend checkout, install dependencies and start Next.js.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```sh
+npm ci
+cp .env.example .env.local
+npm run dev -- --port 5173
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open [the frontend](http://localhost:5173). The backend example publishes Laravel at `http://localhost:8000` and sets `FRONTEND_URL` to `http://localhost:5173`. Use the same hostname for both apps so the browser can share the Laravel cookies across ports. If the running Sail container publishes a different port, check it with `./vendor/bin/sail ps` and set `NEXT_PUBLIC_API_ORIGIN` to the published origin in `.env.local`. Each request supplies its own path.
 
-## Learn More
+## API client
 
-To learn more about Next.js, take a look at the following resources:
+Use `getPublic` from `@/lib/api/public` for public GET requests from Server or Client Components. Use `requestInBrowser` from `@/lib/api/browser` for credentialed requests from Client Components. Both perform uncached requests. Supply query parameters through `query`, an abort signal through `signal`, and request headers through `headers` on browser calls. Browser writes send JSON when given a `body`. The account checkpoint will initialize Sanctum CSRF cookies and pass the CSRF header through this client.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Request the full response shape using a plain type, `ApiResource<T>`, or `ApiPage<T>`. Set `response: "empty"` for successful responses with an empty body, including Laravel's empty `201` and `204` responses. `ApiError` exposes a failure kind, the HTTP status when available, and Laravel field errors when present. Cancellation preserves the original abort error. Refer to `eneba-backend/docs/openapi.yaml` for individual endpoints.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Verification
 
-## Deploy on Vercel
+```sh
+npm run lint
+npm run build
+npx tsc --noEmit
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+With Laravel running, verify the API independently of the starter page. Substitute the published origin if it differs from the example.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```sh
+curl -i -H 'Accept: application/json' http://localhost:8000/up
+curl -i -H 'Accept: application/json' http://localhost:8000/api/homepage
+curl -i -H 'Accept: application/json' http://localhost:8000/api/me
+```
+
+Expect `200` from health and homepage, a `data` array from homepage, and `401` from the account endpoint without a session cookie.
+
+## Deployment configuration
+
+Set `NEXT_PUBLIC_API_ORIGIN` before the frontend build because Next.js embeds the value in browser code. Configure Laravel's `FRONTEND_URL` to the exact storefront origin. For sibling subdomains, use HTTPS, `SESSION_SECURE_COOKIE=true`, and a shared `SESSION_DOMAIN` so the storefront can read the CSRF cookie. If `SANCTUM_STATEFUL_DOMAINS` is overridden, include the storefront host and port. Verify credentialed requests against the deployed origins.
