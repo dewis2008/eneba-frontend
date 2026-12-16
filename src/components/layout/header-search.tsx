@@ -7,6 +7,7 @@ import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from "
 import { Button } from "@/components/ui/button";
 import { getProducts, type PricedProduct } from "@/lib/api/catalog";
 import { catalogCurrency, catalogHref, catalogTextLimits } from "@/lib/catalog-query";
+import { productHref } from "@/lib/offer-query";
 import { cn } from "@/lib/utils";
 
 type SearchBoxProps = {
@@ -58,16 +59,16 @@ function SearchBox({ initialQuery, currency, onNavigate }: SearchBoxProps) {
     if (selectedId) document.getElementById(selectedId)?.scrollIntoView({ block: "nearest" });
   }, [selectedId]);
 
-  function navigate(queryToOpen: string) {
+  function navigate(href: string) {
     setOpen(false);
     setActive(-1);
     onNavigate?.();
-    router.push(catalogHref({ q: queryToOpen, currency }));
+    router.push(href);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    navigate(selected?.name ?? term);
+    navigate(selected ? productHref(selected.slug, { currency }) : catalogHref({ q: term, currency }));
   }
 
   function onSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -151,7 +152,7 @@ function SearchBox({ initialQuery, currency, onNavigate }: SearchBoxProps) {
               role="option"
               aria-selected={index === active}
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => navigate(product.name)}
+              onClick={() => navigate(productHref(product.slug, { currency }))}
               className={cn(
                 "grid min-h-11 cursor-pointer content-center gap-1 px-3 py-2 text-sm [overflow-wrap:anywhere] hover:bg-accent",
                 index === active && "bg-accent",
@@ -213,7 +214,7 @@ function SearchControls({ initialQuery, currency }: SearchBoxProps) {
 export function HeaderSearch() {
   const params = useSearchParams();
   const pathname = usePathname();
-  const currency = pathname === "/catalog" ? catalogCurrency(params.get("currency")) : undefined;
+  const currency = catalogCurrency(params.get("currency"));
   const query = pathname === "/catalog" ? (params.get("q") ?? "").slice(0, catalogTextLimits.q) : "";
 
   return <SearchControls initialQuery={query} currency={currency} key={JSON.stringify([pathname, query, currency])} />;

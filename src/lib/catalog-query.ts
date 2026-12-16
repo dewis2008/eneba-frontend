@@ -122,3 +122,21 @@ export function catalogPriceInput(minor: number | undefined, currency: string): 
   const amount = String(minor).padStart(digits + 1, "0");
   return `${amount.slice(0, -digits)}.${amount.slice(-digits)}`;
 }
+
+export function catalogPriceBounds(minimum: string, maximum: string, currency: string) {
+  const min = catalogPriceFromInput(minimum, currency);
+  const max = catalogPriceFromInput(maximum, currency);
+  const errors: { min?: string; max?: string } = {};
+  const digits = currencyFractionDigits(currency);
+  const invalidPrice = digits === 0
+    ? "Enter a nonnegative whole amount."
+    : `Enter a nonnegative amount with up to ${digits} decimal places.`;
+
+  if (minimum.trim() && min === undefined) errors.min = invalidPrice;
+  if (maximum.trim() && max === undefined) errors.max = invalidPrice;
+  if (min !== undefined && max !== undefined && max < min) {
+    errors.max = "Enter a maximum at least as large as the minimum.";
+  }
+
+  return { min, max, errors };
+}

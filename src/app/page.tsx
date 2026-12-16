@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import HomepageLoading from "@/components/catalog/homepage-loading";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { connection } from "next/server";
@@ -8,6 +10,15 @@ import { getHomepage } from "@/lib/api/catalog";
 
 export default async function Home() {
   await connection();
+
+  return (
+    <Suspense fallback={<HomepageLoading />}>
+      <HomepageCollections />
+    </Suspense>
+  );
+}
+
+async function HomepageCollections() {
   const blocks = (await getHomepage()).filter((block) => block.products.length > 0);
 
   return (

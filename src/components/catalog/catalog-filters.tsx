@@ -8,10 +8,9 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import {
-  catalogHref, catalogPriceFromInput, catalogPriceInput, catalogSorts, catalogTextLimits,
+  catalogHref, catalogPriceBounds, catalogPriceInput, catalogSorts, catalogTextLimits,
   isCatalogSort, type CatalogQuery,
 } from "@/lib/catalog-query";
-import { currencyFractionDigits } from "@/lib/money";
 
 function FilterForm({ query, onApply }: { query: CatalogQuery; onApply?: () => void }) {
   const router = useRouter();
@@ -24,21 +23,9 @@ function FilterForm({ query, onApply }: { query: CatalogQuery; onApply?: () => v
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const read = (field: string) => String(form.get(field) ?? "").trim();
-    const minimum = read("min_price_minor");
-    const maximum = read("max_price_minor");
-    const min = catalogPriceFromInput(minimum, currency);
-    const max = catalogPriceFromInput(maximum, currency);
-    const nextErrors: typeof errors = {};
-    const digits = currencyFractionDigits(currency);
-    const invalidPrice = digits === 0
-      ? "Enter a nonnegative whole amount."
-      : `Enter a nonnegative amount with up to ${digits} decimal places.`;
-
-    if (minimum && min === undefined) nextErrors.min = invalidPrice;
-    if (maximum && max === undefined) nextErrors.max = invalidPrice;
-    if (min !== undefined && max !== undefined && max < min) {
-      nextErrors.max = "Enter a maximum at least as large as the minimum.";
-    }
+    const { min, max, errors: nextErrors } = catalogPriceBounds(
+      read("min_price_minor"), read("max_price_minor"), currency,
+    );
     setErrors(nextErrors);
     const invalidField = nextErrors.min ? "min_price_minor" : nextErrors.max ? "max_price_minor" : undefined;
     if (invalidField) {
