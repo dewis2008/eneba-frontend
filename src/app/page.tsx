@@ -1,16 +1,25 @@
+import { connection } from "next/server";
+import { HomepageSection } from "@/components/catalog/homepage-section";
 import { PageContainer } from "@/components/layout/page-container";
+import { Feedback } from "@/components/ui/feedback";
+import { getHomepage } from "@/lib/api/catalog";
 
-export default function Home() {
+export default async function Home() {
+  await connection();
+  const blocks = (await getHomepage()).filter((block) => block.products.length > 0);
+
   return (
-    <PageContainer className="py-8 sm:py-12">
-      <section className="rounded-2xl border border-border/65 bg-linear-to-br from-card to-secondary px-5 py-10 sm:px-10 sm:py-16">
-        <h1 className="text-2xl leading-tight font-bold tracking-tight sm:text-[1.6875rem] wide:text-3xl">
-          Game Key Marketplace
-        </h1>
-        <p className="mt-3 max-w-xl leading-6 text-muted-foreground">
-          A marketplace for digital game keys from independent sellers.
-        </p>
-      </section>
+    <PageContainer className="grid gap-8 py-8 sm:gap-12 sm:py-12">
+      <h1 className="sr-only">Game Key Marketplace</h1>
+      {blocks.length > 0 ? (
+        blocks.map((block, index) => (
+          <HomepageSection key={block.id} block={block} lead={index === 0} />
+        ))
+      ) : (
+        <Feedback title="No games to show yet">
+          Check back later for new collections.
+        </Feedback>
+      )}
     </PageContainer>
   );
 }
