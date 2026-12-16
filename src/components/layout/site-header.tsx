@@ -1,6 +1,7 @@
-import { Gamepad2, House, LayoutGrid, ShoppingCart } from "lucide-react";
+import { Gamepad2, House, LayoutGrid } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { CartPopover } from "@/components/cart/cart-popover";
 import { AccountControls } from "@/components/auth/account-controls";
 import { HeaderSearch } from "./header-search";
 import { MobileNavigation } from "./mobile-navigation";
@@ -27,15 +28,9 @@ export function SiteHeader() {
           <HeaderSearch />
         </Suspense>
 
-        <div className="ml-auto hidden shrink-0 items-center wide:flex wide:gap-4">
-          <Link
-            href="/cart"
-            aria-label="Cart"
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:text-[#ffdc00]"
-          >
-            <ShoppingCart aria-hidden="true" size={26} strokeWidth={1.6} />
-          </Link>
-          <AccountControls />
+        <div className="ml-auto flex shrink-0 items-center wide:gap-4">
+          <CartPopover />
+          <div className="hidden wide:block"><AccountControls /></div>
         </div>
         <MobileNavigation />
       </PageContainer>

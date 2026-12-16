@@ -14,8 +14,8 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
   const { query, errors } = parseCatalogQuery({ page, per_page });
 
   return (
-    <PageContainer className="grid max-w-5xl gap-6 py-8 sm:py-12">
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Your orders</h1>
+    <PageContainer className="grid gap-6 py-8 sm:py-12">
+      <div className="grid gap-2"><h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Your orders</h1><p className="text-sm text-[#d5c6f3]">View your purchases and access your digital keys.</p></div>
       <RequireBuyer>
         {errors.length ? (
           <div className="grid justify-items-start gap-4">

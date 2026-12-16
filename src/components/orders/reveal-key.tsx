@@ -95,10 +95,10 @@ export function RevealKey({ orderId, itemId, productName, metadata, position }: 
   }
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 bg-background p-3">
+    <li className="flex flex-wrap items-center justify-between gap-3 bg-[#3c188e] p-3">
       <div className="grid gap-1">
         <p className="text-sm font-semibold">Digital key {position}</p>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-[#d5c6f3]">
           {revealedAt ? <>First revealed <CheckoutTime value={revealedAt} /></> : "Ready to reveal"}
         </p>
       </div>
@@ -113,7 +113,7 @@ export function RevealKey({ orderId, itemId, productName, metadata, position }: 
         }}
       >
         <Dialog.Trigger asChild>
-          <Button type="button" variant="outline" aria-label={`Reveal key ${position} for ${productName}`}>
+          <Button type="button" variant="outline" className="rounded-none" aria-label={`Reveal key ${position} for ${productName}`}>
             <KeyRound aria-hidden="true" /> Reveal key
           </Button>
         </Dialog.Trigger>

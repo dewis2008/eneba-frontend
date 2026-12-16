@@ -46,8 +46,9 @@ export function OrderHistory({ page, perPage = defaultPageSize }: { page: number
   const { result } = history;
   if (result.meta.total === 0) {
     return (
-      <div className="grid justify-items-start gap-4 rounded-xl border bg-card p-5 sm:p-8">
+      <div className="grid justify-items-start gap-4 bg-[#301078] p-5 sm:p-8">
         <h2 className="text-xl font-bold">No orders yet</h2>
+        <p className="text-sm text-[#d5c6f3]">Your purchases and digital keys will appear here.</p>
         <Button asChild><Link href="/catalog">Browse catalog</Link></Button>
       </div>
     );
@@ -63,7 +64,7 @@ export function OrderHistory({ page, perPage = defaultPageSize }: { page: number
 
   return (
     <div className="grid min-w-0 gap-4">
-      <p role="status" className="text-sm text-muted-foreground">{result.meta.total} {result.meta.total === 1 ? "order" : "orders"}</p>
+      <p role="status" className="text-sm text-[#d5c6f3]">{result.meta.total} {result.meta.total === 1 ? "order" : "orders"}</p>
       {result.data.length > 0 ? (
         <div className="grid gap-4">{result.data.map((order) => <OrderCard key={order.id} order={order} />)}</div>
       ) : (

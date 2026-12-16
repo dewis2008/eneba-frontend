@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { useCart } from "@/components/cart/cart-provider";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { authHref } from "@/lib/auth-navigation";
@@ -9,6 +10,7 @@ import { useSession } from "./session-provider";
 
 export function RequireBuyer({ children }: { children: ReactNode }) {
   const { session, refresh } = useSession();
+  const cart = useCart();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -19,7 +21,11 @@ export function RequireBuyer({ children }: { children: ReactNode }) {
     }
   }, [pathname, router, session.status]);
 
-  if (session.status === "signed-in") return children;
+  if (session.status === "signed-in") {
+    if (pathname !== "/checkout") return children;
+    if (cart.error) return <div><Feedback title="Your cart couldn’t be transferred" variant="error" announce /><Button onClick={cart.retry}>Try again</Button></div>;
+    return cart.ready ? children : <p role="status">Preparing your cart…</p>;
+  }
 
   if (session.status === "error") {
     return (

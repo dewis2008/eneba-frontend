@@ -11,6 +11,7 @@ export interface CheckoutQuote {
   items: {
     cart_item_id: number;
     offer_id: number;
+    product_name?: string;
     quantity: number;
     unit_price_minor: number;
     available_stock: number;
@@ -35,6 +36,7 @@ export interface OrderLine {
   id: number;
   offer_id: number;
   product_name: string;
+  product_image_url?: string | null;
   platform: string;
   region: string;
   edition: string;

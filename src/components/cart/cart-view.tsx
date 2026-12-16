@@ -1,151 +1,62 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useSession } from "@/components/auth/session-provider";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
-import { getCart, removeCartItem, updateCartItem, type Cart } from "@/lib/api/cart";
-import { ApiError } from "@/lib/api/types";
 import { formatMinorMoney } from "@/lib/money";
 import { CartLine } from "./cart-line";
-
-type Change = { action: "save"; id: number; quantity: number } | { action: "remove"; id: number };
-type Notice = { kind: "success" | "error"; message: string };
+import { useCart } from "./cart-provider";
 
 export function CartView() {
-  const [cart, setCart] = useState<Cart>();
-  const [notice, setNotice] = useState<Notice>();
-  const [readError, setReadError] = useState(false);
-  const [busy, setBusy] = useState<Change | "refresh">();
-  const locked = useRef(false);
+  const { cart, ready, error, retry, update, remove, details } = useCart();
+  const { session } = useSession();
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void getCart(controller.signal).then(
-      (result) => { if (!controller.signal.aborted) setCart(result); },
-      (error: unknown) => {
-        if (!controller.signal.aborted && !(error instanceof ApiError && error.status === 401)) {
-          setReadError(true);
-        }
-      },
-    );
-    return () => controller.abort();
-  }, []);
-
-  async function refresh() {
-    try {
-      setCart(await getCart());
-      setReadError(false);
-      return true;
-    } catch (error) {
-      if (!(error instanceof ApiError && error.status === 401)) setReadError(true);
-      return false;
-    }
+  async function change(action: () => Promise<void>) {
+    if (busy) return;
+    setBusy(true);
+    setNotice("");
+    try { await action(); } catch { setNotice("Couldn’t update your cart. Please try again."); }
+    finally { setBusy(false); }
   }
 
-  async function retryRead() {
-    if (locked.current) return;
-    locked.current = true;
-    setBusy("refresh");
-    await refresh();
-    locked.current = false;
-    setBusy(undefined);
-  }
+  const totals = new Map<string, number>();
+  for (const item of cart?.items ?? []) totals.set(item.currency, (totals.get(item.currency) ?? 0) + item.unit_price_minor * item.quantity);
+  const count = cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
 
-  async function apply(change: Change) {
-    if (locked.current) return;
-    locked.current = true;
-    setBusy(change);
-    setNotice(undefined);
-
-    try {
-      if (change.action === "save") {
-        setCart(await updateCartItem(change.id, change.quantity));
-        setNotice({ kind: "success", message: "Quantity updated." });
-      } else {
-        await removeCartItem(change.id);
-        setCart((current) => current && { ...current, items: current.items.filter((item) => item.id !== change.id) });
-        setNotice({ kind: "success", message: "Offer removed." });
-        await refresh();
-      }
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 404) {
-        setNotice({ kind: "error", message: "This offer is no longer in your cart." });
-        await refresh();
-      } else if (error instanceof ApiError && error.status === 422) {
-        setNotice({ kind: "error", message: error.errors?.quantity?.[0] ?? "The cart change was rejected." });
-      } else if (!(error instanceof ApiError && error.status === 401)) {
-        setNotice({ kind: "error", message: "Couldn’t confirm the cart change." });
-        await refresh();
-      }
-    } finally {
-      locked.current = false;
-      setBusy(undefined);
-    }
-  }
-
-  const subtotals = new Map<string, number>();
-  for (const item of cart?.items ?? []) {
-    subtotals.set(item.currency, (subtotals.get(item.currency) ?? 0) + item.unit_price_minor * item.quantity);
-  }
+  if (error) return <Feedback title="The cart couldn’t be loaded" variant="error" announce><Button onClick={retry}>Try again</Button></Feedback>;
+  if (!ready || !cart) return <p role="status">Loading your cart…</p>;
+  if (!cart.items.length) return <section className="grid justify-items-start gap-4 bg-[#301078] p-6 sm:p-8"><h1 className="text-2xl font-bold">Your cart is empty</h1><p className="text-[#d5c6f3]">Find your next game in the catalog.</p><Button asChild><Link href="/catalog">Browse catalog</Link></Button></section>;
 
   return (
-    <div className="grid min-w-0 gap-4">
-      {readError && (
-        <Feedback title="The cart couldn’t be refreshed" variant="error" announce>
-          <Button type="button" variant="outline" pending={busy === "refresh"} disabled={Boolean(busy)} onClick={retryRead}>
-            Try again
-          </Button>
-        </Feedback>
-      )}
-      {notice && (
-        <Feedback title={notice.message} variant={notice.kind === "error" ? "error" : "info"} announce />
-      )}
-      {!cart && !readError && <p role="status" className="text-muted-foreground">Loading your cart…</p>}
-      {cart?.items.length === 0 && (
-        <div className="grid justify-items-start gap-4 rounded-xl border bg-card p-5 sm:p-8">
-          <h2 className="text-xl font-bold">Your cart is empty</h2>
-          <Button asChild><Link href="/catalog">Browse catalog</Link></Button>
-        </div>
-      )}
-      {cart && cart.items.length > 0 && (
-        <div className="grid min-w-0 items-start gap-5 wide:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)]">
-          <section aria-labelledby="cart-offers" className="grid min-w-0 gap-3">
-            <h2 id="cart-offers" className="text-lg font-semibold">Offers in your cart</h2>
-            <ul role="list" aria-labelledby="cart-offers" className="grid min-w-0 gap-3">
-              {cart.items.map((item) => (
-                <CartLine
-                  key={item.id}
-                  item={item}
-                  disabled={Boolean(busy) || readError}
-                  pendingAction={busy && busy !== "refresh" && busy.id === item.id ? busy.action : undefined}
-                  onSave={(id, quantity) => void apply({ action: "save", id, quantity })}
-                  onRemove={(id) => void apply({ action: "remove", id })}
-                />
-              ))}
-            </ul>
+    <div className="grid gap-5">
+      {notice && <Feedback title={notice} variant="error" announce />}
+      <div className="grid min-w-0 items-start gap-5 wide:grid-cols-[minmax(0,1.8fr)_minmax(19rem,1fr)]">
+        <section aria-labelledby="cart-title" className="min-w-0 bg-[#301078] p-4 sm:p-6">
+          <h1 id="cart-title" className="mb-6 text-2xl font-bold">My cart</h1>
+          <ul className="grid gap-3">{cart.items.map((item) => {
+            const info = details[item.offer_id];
+            return <CartLine key={item.id} item={item} name={item.product_name ?? info?.name} image={item.product_image_url ?? info?.image} seller={item.seller_name ?? info?.seller} disabled={busy} onSave={(id, quantity) => void change(() => update(id, quantity))} onRemove={(id) => void change(() => remove(id))} />;
+          })}</ul>
+        </section>
+        <div className="grid min-w-0 gap-5">
+          <section aria-labelledby="delivery-title" className="bg-[#301078] p-5 sm:p-6">
+            <h2 id="delivery-title" className="text-xl font-bold">Where to find your order</h2>
+            {session.status === "signed-in" ? <p className="mt-4 text-sm leading-6 text-[#d5c6f3]">Your digital products will be available in the orders section of your account.</p> : <p className="mt-4 text-sm leading-6 text-[#d5c6f3]">Sign in at checkout to access your digital products in your account.</p>}
           </section>
-          <section aria-labelledby="cart-subtotal" className="grid gap-3 rounded-xl border bg-card p-5">
-            <h2 id="cart-subtotal" className="text-lg font-bold">
-              {subtotals.size === 1 ? "Estimated subtotal" : "Estimated subtotals"}
-            </h2>
-            <dl className="grid gap-2">
-              {[...subtotals].map(([currency, amount]) => (
-                <div key={currency} className="flex flex-wrap items-baseline justify-between gap-2">
-                  <dt className="text-sm text-muted-foreground">{currency}</dt>
-                  <dd className="text-xl font-bold tabular-nums">{formatMinorMoney(amount, currency)}</dd>
-                </div>
-              ))}
-            </dl>
-            {subtotals.size === 1 && !busy && !readError && (
-              <Button asChild><Link href="/checkout">Continue to checkout</Link></Button>
-            )}
-            {subtotals.size > 1 && (
-              <p className="text-sm text-muted-foreground">Checkout requires offers in a single currency.</p>
-            )}
+          <section aria-labelledby="summary-title" className="bg-[#301078]">
+            <div className="grid gap-5 p-5 sm:p-6">
+              <h2 id="summary-title" className="text-2xl font-bold">Summary</h2>
+              {totals.size === 1 ? <Button asChild disabled={busy} className="h-12 w-full rounded-none bg-[#ffdc00] text-base font-bold text-black hover:bg-[#ffe647]"><Link href="/checkout" aria-disabled={busy} onClick={(event) => { if (busy) event.preventDefault(); }}>Proceed to checkout</Link></Button> : <p className="text-sm text-[#d5c6f3]">Checkout requires offers in a single currency.</p>}
+              <div className="grid gap-2 text-sm">{[...totals].map(([currency, amount]) => <div key={currency} className="flex justify-between gap-4"><span>{count} {count === 1 ? "product" : "products"}{totals.size > 1 ? ` (${currency})` : ""}</span><span className="font-bold tabular-nums">{formatMinorMoney(amount, currency)}</span></div>)}</div>
+            </div>
+            <div className="border-t border-white/10 p-5 sm:p-6"><div className="flex items-start justify-between gap-3"><h3 className="text-lg font-bold">Estimated total</h3><div className="text-right">{[...totals].map(([currency, amount]) => <p key={currency} className="text-2xl font-bold tabular-nums sm:text-3xl">{formatMinorMoney(amount, currency)}</p>)}</div></div><p className="mt-3 text-sm text-[#c5b2eb]">The final total is confirmed at checkout.</p></div>
           </section>
         </div>
-      )}
+      </div>
     </div>
   );
 }

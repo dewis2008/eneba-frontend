@@ -13,7 +13,6 @@ export default async function PaymentPage({ params }: PageProps<"/checkout/[orde
 
   return (
     <PageContainer className="grid gap-6 py-8 sm:py-12">
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Order checkout</h1>
       <RequireBuyer>
         <PaymentPanel orderId={id} />
       </RequireBuyer>

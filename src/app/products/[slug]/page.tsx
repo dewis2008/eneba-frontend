@@ -31,7 +31,7 @@ async function ProductOffers({ product, query, errors }: { product: Product; que
   return (
     <>
       <ProductSummary product={product} offer={firstOffer} />
-      <OfferList slug={slug} query={query} errors={errors} offers={offers} />
+      <OfferList product={product} slug={slug} query={query} errors={errors} offers={offers} />
     </>
   );
 }

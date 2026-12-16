@@ -1,14 +1,15 @@
 import { Store } from "lucide-react";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
-import type { PublicOffer } from "@/lib/api/catalog";
+import type { Product, PublicOffer } from "@/lib/api/catalog";
 import { formatMinorMoney } from "@/lib/money";
 
 type OfferRowProps = {
   offer: PublicOffer;
+  product: Product;
   returnHref: string;
 };
 
-export function OfferRow({ offer, returnHref }: OfferRowProps) {
+export function OfferRow({ offer, product }: OfferRowProps) {
   const name = offer.seller.display_name;
 
   return (
@@ -20,7 +21,7 @@ export function OfferRow({ offer, returnHref }: OfferRowProps) {
       <p className="text-[1.375rem] leading-tight font-bold tabular-nums min-[601px]:text-right">
         {formatMinorMoney(offer.price_minor, offer.currency)}
       </p>
-      <AddToCartButton offerId={offer.id} sellerName={name} returnHref={returnHref} />
+      <AddToCartButton offer={offer} product={product} />
     </li>
   );
 }
