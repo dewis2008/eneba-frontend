@@ -1,4 +1,5 @@
 import type { CatalogQuery } from "../catalog-query";
+import type { OfferQuery } from "../offer-query";
 import { getPublic } from "./public";
 import type { ApiPage, ApiResource } from "./types";
 
@@ -35,4 +36,24 @@ export async function getHomepage(): Promise<HomepageBlock[]> {
 
 export function getProducts(query: CatalogQuery, signal?: AbortSignal): Promise<ApiPage<PricedProduct>> {
   return getPublic("/api/products", { query, signal });
+}
+
+export interface PublicOffer {
+  id: number;
+  price_minor: number;
+  currency: string;
+  seller: {
+    id: number;
+    display_name: string;
+    slug: string;
+  };
+}
+
+export async function getProduct(slug: string): Promise<Product> {
+  const { data } = await getPublic<ApiResource<Product>>(`/api/products/${encodeURIComponent(slug)}`);
+  return data;
+}
+
+export function getProductOffers(slug: string, query: OfferQuery): Promise<ApiPage<PublicOffer>> {
+  return getPublic(`/api/products/${encodeURIComponent(slug)}/offers`, { query });
 }

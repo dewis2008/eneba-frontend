@@ -6,10 +6,11 @@ type ProductGridProps = {
   products: PricedProduct[];
   labelledBy: string;
   eagerCover?: boolean;
+  currency?: string;
   layout?: "collection" | "results";
 };
 
-export function ProductGrid({ products, labelledBy, eagerCover, layout = "collection" }: ProductGridProps) {
+export function ProductGrid({ products, labelledBy, eagerCover, currency, layout = "collection" }: ProductGridProps) {
   return (
     <ul
       role="list"
@@ -23,7 +24,7 @@ export function ProductGrid({ products, labelledBy, eagerCover, layout = "collec
     >
       {products.map((product, index) => (
         <li key={product.id} className="min-w-0">
-          <ProductCard product={product} eagerCover={eagerCover && index === 0} />
+          <ProductCard product={product} eagerCover={eagerCover && index === 0} currency={currency} />
         </li>
       ))}
     </ul>

@@ -1,15 +1,18 @@
+import Link from "next/link";
 import type { PricedProduct } from "@/lib/api/catalog";
 import { formatMinorMoney } from "@/lib/money";
+import { productHref } from "@/lib/offer-query";
 import { ProductCover } from "./product-cover";
 
 type ProductCardProps = {
   product: PricedProduct;
   eagerCover?: boolean;
+  currency?: string;
 };
 
-export function ProductCard({ product, eagerCover }: ProductCardProps) {
+export function ProductCard({ product, eagerCover, currency }: ProductCardProps) {
   return (
-    <article className="group/product flex h-full min-w-0 items-start overflow-hidden rounded-xl border border-border/70 bg-card p-2 min-[601px]:flex-col min-[601px]:p-0">
+    <article className="group/product relative flex h-full min-w-0 items-start overflow-hidden rounded-xl border border-border/70 bg-card p-2 focus-within:ring-2 focus-within:ring-ring min-[601px]:flex-col min-[601px]:p-0">
       <ProductCover
         source={product.image_url}
         eager={eagerCover}
@@ -20,7 +23,14 @@ export function ProductCard({ product, eagerCover }: ProductCardProps) {
           <span>{product.platform}</span>
           <span className="before:mr-2 before:content-['·']">{product.region}</span>
         </p>
-        <h3 className="text-sm leading-5 font-semibold [overflow-wrap:anywhere]">{product.name}</h3>
+        <h3 className="text-sm leading-5 font-semibold [overflow-wrap:anywhere]">
+          <Link
+            href={productHref(product.slug, { currency })}
+            className="after:absolute after:inset-0 after:z-10 hover:underline"
+          >
+            {product.name}
+          </Link>
+        </h3>
         <div className="mt-auto pt-1">
           {product.price_minor === null ? (
             <p className="text-sm text-muted-foreground">No available offers in {product.currency}.</p>

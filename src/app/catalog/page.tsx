@@ -6,7 +6,7 @@ import { ProductGrid } from "@/components/catalog/product-grid";
 import { PageContainer } from "@/components/layout/page-container";
 import { Feedback } from "@/components/ui/feedback";
 import { getProducts } from "@/lib/api/catalog";
-import { parseCatalogQuery } from "@/lib/catalog-query";
+import { catalogHref, parseCatalogQuery } from "@/lib/catalog-query";
 
 export const metadata: Metadata = {
   title: "Game catalog",
@@ -44,7 +44,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
                 {result.meta.total} {result.meta.total === 1 ? "game" : "games"} found
               </p>
               {result.data.length > 0 ? (
-                <ProductGrid products={result.data} labelledBy="catalog-results" eagerCover layout="results" />
+                <ProductGrid products={result.data} labelledBy="catalog-results" eagerCover layout="results" currency={query.currency} />
               ) : (
                 <Feedback title={result.meta.total > 0 ? "No games on this page" : "No matching games"}>
                   {result.meta.total > 0
@@ -52,7 +52,7 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
                     : "Try a different search or clear the filters."}
                 </Feedback>
               )}
-              <CatalogPagination meta={result.meta} query={query} />
+              <CatalogPagination meta={result.meta} pageHref={(page) => catalogHref({ ...query, page })} />
             </>
           )}
         </section>
