@@ -14,7 +14,10 @@ export type JsonRequest = RequestOptions & { response?: "json" };
 export type EmptyRequest = RequestOptions & { response: "empty" };
 
 function buildUrl(path: string, query: RequestOptions["query"]): URL {
-  const configuredOrigin = process.env.NEXT_PUBLIC_API_ORIGIN;
+  const configuredOrigin =
+      typeof window !== "undefined"
+          ? window.location.origin
+          : process.env.NEXT_PUBLIC_API_ORIGIN;
   let origin: URL;
 
   try {
